@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>智慧校园考勤系统</title>
+<style>
+*{box-sizing:border-box}
+:root{--green:#087561;--line:#dde5e5;--ink:#172e32;--sub:#586d71;--paper:white;color:var(--ink);font:16px/1.5 "Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;background:#f3f6f6}
+body,h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;color:inherit;background:white;border:1px solid var(--line);border-radius:10px;min-width:0}
+button,select{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .15s,border-color .15s,box-shadow .2s}
+button:hover{background:#eff8f5;border-color:#83b8ad}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #49a993;outline-offset:2px}
+svg{display:block}
+.i{width:20px;height:20px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:min(1230px,93%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+header .wrap,.row,.tools,.brand,.info,.foot,.quick,.state,.person,.controls,.pill{display:flex;align-items:center}
+header .wrap,.row,.info,.foot{justify-content:space-between}
+header .wrap{height:78px}
+.brand{gap:14px}
+
+h1{font-size:22px;letter-spacing:1px}
+
+.tools{gap:16px}
+.link{border:0;background:none;font-weight:500;font-size:15px;color:#3a5255;padding:8px}
+.link:hover{color:var(--green)}
+#count{font-size:12px;min-width:22px;background:#e4f3ee;color:var(--green);border-radius:8px;padding:2px 6px}
+main.wrap{padding:clamp(22px,4vh,44px) 0 20px}
+.layout{display:grid;grid-template-columns: minmax(0,1.87fr) minmax(356px,1fr);gap:22px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:19px;box-shadow:0 4px 14px #1c454806;overflow:hidden}
+.visual{display:flex;flex-direction:column}
+.scene{position:relative;isolation:isolate;flex:1;min-height:455px;overflow:hidden;background:#d4e9f3}
+#campus{width:100%;height:100%;position:absolute;inset:0}
+.overlay{position:absolute;inset:21px 22px auto;display:flex;justify-content:space-between}
+.pill{gap:7px;padding:8px 14px;background:#fffffff0;border-radius:20px;font-size:15px;box-shadow:0 2px 9px #3147600b;font-weight:600;font-variant-numeric:tabular-nums}
+.pill .i{color:var(--green);width:18px}
+#clock{font-family:Arial,sans-serif;font-size:17px;letter-spacing:.5px}
+.info{gap:12px;min-height:95px;padding:16px 23px}
+.state{gap:14px}
+.disk{width:44px;height:44px;border-radius:50%;background:var(--wash,#e4f5ee);color:var(--accent,var(--green));display:grid;place-items:center;flex-shrink:0}
+.disk .i{width:25px;height:25px;stroke-width:2.2}
+h3{font-size:18px}
+#description{font-size:14px;margin-top:3px;color:var(--sub)}
+#gateStatus{font-size:14px;font-weight:500;display:flex;align-items:center;gap:7px;flex-shrink:0;color:#536466}
+#gateStatus:before{content:"";width:8px;height:8px;display:block;border-radius:50%;background:#91a1a3}
+.open #gateStatus{color:var(--green)}
+.open #gateStatus:before{background:#10ad78}
+#notice{margin:0 20px 16px;padding:10px 13px;background:#fff5df;color:#825013;font-size:14px;border-radius:8px}
+[hidden]{display:none!important}
+.settings{padding:21px 24px 24px}
+h2{font-size:21px}
+#reset{font-size:14px;color:var(--sub);padding-right:0}
+#reset .i{width:16px}
+.label{display:block;font-size:14px;font-weight:600;color:#455e62;margin-bottom:9px}
+.controls{gap:14px;margin-top:19px}
+.controls label{flex:1;min-width:0}
+.switch{display:flex;gap:4px;padding:4px;background:#eef2f2;border-radius:11px}
+.switch button{flex:1;background:transparent;border:none;color:var(--sub);font-weight:600;height:40px;border-radius:8px}
+.switch [aria-pressed=true]{color:white;background:var(--green);box-shadow:0 2px 4px #114a3826}
+.switch button:hover:not([aria-pressed=true]){background:#dce8e7}
+.setting{margin-top:17px}
+select,input{height:46px;width:100%;padding:0 12px;font-weight:500;outline-offset:1px}
+.field{position:relative}
+.field .i{position:absolute;left:12px;top:14px;width:18px;height:18px;color:var(--sub);pointer-events:none}
+.field select,.field input{padding-left:38px}
+#time{font-family:Arial,sans-serif;font-size:17px;letter-spacing:.6px;font-weight:600}
+#time::-webkit-calendar-picker-indicator{display:none}
+.timeControl{flex:1;min-width:0}
+.timeField{display:flex;align-items:stretch}
+.timeField #time{flex:1;padding:0 4px 0 10px;width:0;border-radius:10px 0 0 10px;font-size:16px}
+#pickTime{width:42px;flex:none;background:#e7f5f1;border:1px solid #b5d9d0;color:var(--green);border-radius:0 10px 10px 0;margin-left:-1px}
+#pickTime:hover{background:#ccebe3}
+#timeHint{text-align:right;color:#38695f;font-size:13px;margin-top:6px}
+#timeDialog{width:min(376px,94vw)}
+#timeDialog .controls{margin:0}
+#timeDialog select{font-size:20px;font-weight:600}
+#timeDialog .buttons{display:flex;gap:12px;margin-top:21px}
+#timeDialog .buttons button{flex:1;padding:10px 4px}
+#applyTime{background:var(--green);color:white}
+@media(max-width:610px){.timeField #time{height:41px;font-size:14px;padding-left:5px}.controls>.timeControl{flex:1.22}#pickTime{width:36px}#timeHint{font-size:12px}}
+.students{margin-top:23px;padding-top:19px;border-top:1px solid var(--line)}
+.small{font-size:13px;color:var(--sub);font-weight:400}
+.students .label{margin:0}
+.person{width:100%;padding:12px 15px;margin-top:11px;text-align:left;gap:13px;border-radius:11px;justify-content:flex-start}
+.person .i{width:24px;height:24px;margin-left:auto;color:#718589;stroke-width:1.6}
+.person[aria-pressed=true]{background:#f0f9f5;border-color:#319e84;box-shadow:0 0 0 .5px #319e84}
+.person[aria-pressed=true] .i{color:var(--green)}
+.avatar{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;font-size:18px;font-weight:600;color:#385f93;background:#e4edf9}
+.person:nth-of-type(2) .avatar{color:#936438;background:#fcf0db}
+.person:nth-of-type(3) .avatar{background:#d5eee6;color:#176858}
+.person strong{display:block;font-size:16px}
+.person small{display:block;font-size:13px;color:var(--sub);margin-top:2px}
+.quick{gap:12px;margin-top:20px;padding:19px 23px}
+.quick h2{font-size:16px;margin-right:12px;white-space:nowrap}
+.examples{display:flex;gap:12px;flex:1;flex-wrap:wrap}
+.examples button{flex:1;white-space:nowrap;font-size:14px;padding:10px 8px;color:#365155;border-radius:9px}
+.examples .i{width:17px;height:17px;color:var(--green)}
+.foot{justify-content:center;gap:7px;color:#63767a;font-size:13px;margin-top:21px}
+.foot .i{width:16px}
+dialog{color:inherit;border:none;border-radius:18px;width:min(710px,94vw);max-height:86vh;padding:0;box-shadow:0 16px 80px #0f302833}
+dialog::backdrop{background:#142a31a1}
+dialog .row{padding:18px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:white;z-index:1}
+.content{padding:20px 24px 25px}
+.content h3{margin:5px 0 12px;font-size:17px;color:var(--green)}
+.content p{font-size:14px;color:#516364;margin:12px 0 18px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;border-bottom:1px solid var(--line);padding:11px 7px}
+th{background:#eef5f3;font-weight:600}
+#logs .content{padding-top:5px}
+#logs .tools{justify-content:space-between;font-size:13px;color:var(--sub);gap:8px;margin:10px 0}
+#clear{font-size:13px;padding:7px;white-space:nowrap}
+#records td:last-child{width:41%}
+#records small{display:block;color:var(--sub)}
+#empty{text-align:center;padding:35px 0}
+
+#cityView,.outbound #schoolView{display:none}
+.outbound #cityView{display:inline}
+.nightOnly{opacity:0;transition:opacity .52s ease}
+.night .nightOnly{opacity:1}
+.night #doorGroup{opacity:.74}
+.night .pill{background:#132440e8;color:#fff;box-shadow:0 0 0 1px #ffffff35}
+.night .pill .i{color:#fad999}
+.door{transition:transform .82s cubic-bezier(.35,0,.2,1)}
+.open #leftPane{transform:translateX(-172px)}
+.open #rightPane{transform:translateX(172px)}
+#scanLine{animation:sweep 1s infinite alternate ease-in-out}
+@keyframes sweep{from{transform:translateY(-46px)}to{transform:translateY(48px)}}
+@media(min-width:1000px) and (max-height:790px){
+header .wrap{height:64px}main.wrap{padding-top:17px}.settings{padding:14px 21px 17px}.setting,.controls,.students{margin-top:12px}.students{padding-top:12px}.person{padding:8px 13px;margin-top:8px}.quick{margin-top:13px;padding:13px 20px}.info{min-height:80px;padding:11px 19px}.foot{margin-top:12px}.scene{min-height:415px}.label{margin-bottom:6px}
+}
+@media(max-width:1050px){.wrap{width:95%}.layout{gap:14px}.settings{padding:17px}.info{padding:13px}.quick{padding:15px}.examples{gap:7px}.quick h2{margin:0}}
+@media(max-width:930px){
+.wrap{width:min(94%,740px)}.layout{grid-template-columns:1fr}.scene{min-height:0;aspect-ratio:1.56;flex:auto}.settings{padding:17px 21px}.students{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.students .row{grid-column:1/-1}.person{margin:0;padding:10px 8px;gap:8px}.person .i{display:none}.quick{display:block}.examples{margin-top:10px}.examples button{flex-basis:28%}.overlay{inset:12px 14px auto}.info{min-height:74px}.tools{gap:4px}
+}
+@media(max-width:610px){
+header .wrap{height:59px}.brand{gap:6px}h1{font-size:16px;letter-spacing:0}.tools .link{font-size:13px;padding:6px 3px;gap:4px}.tools .i{width:16px;height:16px}.long{display:none}#count{display:none}main.wrap{padding-top:12px}.panel{border-radius:13px}.scene{aspect-ratio:1.34}.overlay{inset:9px 9px auto}.pill{font-size:12px;padding:4px 8px;gap:4px}.pill .i{width:14px}#clock{font-size:13px}.info{gap:6px;padding:10px;min-height:70px}.state{gap:8px}.disk{width:30px;height:30px}.disk .i{width:19px;height:19px}h3{font-size:15px}#description,#gateStatus{font-size:12px}#gateStatus{gap:4px}.settings{padding:12px 14px 15px}h2{font-size:17px}.setting,.controls,.students{margin-top:10px}.students{gap:6px;padding-top:12px}.person{flex-direction:column;text-align:center;padding:8px 1px;gap:4px}.person small{font-size:11px}.person strong{font-size:14px}.avatar{width:32px;height:32px;font-size:15px}.label{margin-bottom:6px;font-size:13px}.switch button{height:34px;font-size:14px}.controls{gap:8px}.field input,.field select{height:41px;padding-left:32px;padding-right:4px;font-size:15px}.field .i{left:9px;top:12px;width:16px}.foot{align-items:flex-start;font-size:12px}.content,dialog .row{padding:14px 11px}td,th{font-size:12px;padding:9px 3px}.quick{margin-top:14px}.examples button{font-size:13px;gap:4px}.examples button:last-child{flex-basis:45%}#notice{margin:0 10px 10px}}
+@media(max-width:420px){#time{padding-left:7px}.field select{padding-left:30px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* 系统标题 */
+header .brand{gap:0;white-space:nowrap}
+
+
+
+.brand h1{line-height:1.25;font-size:22px;letter-spacing:.5px}
+@media(max-height:790px),(max-width:880px){
+.brand h1{font-size:20px;}
+}
+@media(max-width:760px){
+.brand h1{font-size:17px;letter-spacing:0}
+header .tools{gap:2px}header .link{font-size:14px;padding:6px 4px;gap:4px}
+}
+@media(max-width:665px){
+header .wrap{height:auto;flex-direction:column;gap:0;padding:7px 0 3px}
+header .tools{align-self:stretch;justify-content:space-evenly;border-top:1px solid #edf0ef;margin-top:5px}
+header .tools .long,header #count{display:inline}
+
+.brand h1{font-size:min(4.45vw,18px);}
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q16 3 12 6V21"/></symbol>
+<symbol id="history" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v6l3 2"/></symbol>
+<symbol id="resetIcon" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 6"/></symbol>
+<symbol id="enter" viewBox="0 0 24 24"><path d="M13 4h7v16h-7M2 12h13M10 7l5 5-5 5"/></symbol>
+<symbol id="leave" viewBox="0 0 24 24"><path d="M11 4H4v16h7M8 12h14M17 7l5 5-5 5"/></symbol>
+<symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M8 15h2m4 0h2"/></symbol>
+<symbol id="watch" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 22S4 14 4 10a8 8 0 1 1 16 0c0 4-8 12-8 12Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+<symbol id="scan" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M9 9v2m6-2v2m-6 4q3 3 6 0"/></symbol>
+<symbol id="ok" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+<symbol id="no" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+<symbol id="circleInfo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.5v7l5.5-3.5z" fill="currentColor" stroke-width="1.2"/></symbol>
+</defs></svg>
+<header><div class="wrap">
+<div class="brand">
+<h1>智慧校园考勤系统</h1></div>
+<nav class="tools"><button class="link" id="rulesBtn"><svg class="i"><use href="#book"/></svg><span><span class="long">通行</span>规则</span></button>
+<button class="link" id="logsBtn"><svg class="i"><use href="#history"/></svg><span><span class="long">考勤</span>记录</span><b id="count">0</b></button></nav>
+</div></header>
+<main class="wrap">
+<div class="layout">
+<section class="panel visual open" id="visual" aria-label="闸机模拟画面">
+<div class="scene">
+<svg id="campus" viewBox="0 0 800 540" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#bfdfef"/><stop offset=".63" stop-color="#f4f9f1"/></linearGradient>
+<linearGradient id="pave" x2=".15" y2="1"><stop stop-color="#d2dad4"/><stop offset=".45" stop-color="#edece1"/><stop offset="1" stop-color="#c3cecc"/></linearGradient>
+<linearGradient id="metal"><stop stop-color="#829391"/><stop offset=".05" stop-color="#e8efee"/><stop offset=".24" stop-color="#c6d1d1"/><stop offset=".6" stop-color="#97a9ac"/><stop offset=".93" stop-color="#e5efee"/><stop offset="1" stop-color="#76898e"/></linearGradient>
+<linearGradient id="top" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#e0e6e5"/><stop offset=".55" stop-color="#fbfcfd"/><stop offset="1" stop-color="#b9c6c7"/></linearGradient>
+<linearGradient id="side" x2=".9" y2=".2"><stop stop-color="#899da3"/><stop offset=".56" stop-color="#bdcbcd"/><stop offset="1" stop-color="#647982"/></linearGradient>
+<linearGradient id="glass" x2="1" y2="1"><stop stop-color="#86cbdb" stop-opacity=".8"/><stop offset=".4" stop-color="#e2f7fa" stop-opacity=".7"/><stop offset="1" stop-color="#85bbca" stop-opacity=".84"/></linearGradient>
+<linearGradient id="bezel" x2=".85" y2="1"><stop stop-color="#3e474b"/><stop offset=".4" stop-color="#111718"/><stop offset="1" stop-color="#212a2e"/></linearGradient>
+<linearGradient id="screen" x2=".3" y2="1"><stop stop-color="#192429"/><stop offset="1" stop-color="#0a1215"/></linearGradient>
+<linearGradient id="leaves" x2=".6" y2="1"><stop stop-color="#b1ce7c"/><stop offset=".5" stop-color="#78ae73"/><stop offset="1" stop-color="#497e68"/></linearGradient>
+<pattern id="windows" x="0" y="0" width="48" height="39" patternUnits="userSpaceOnUse"><rect width="48" height="39" fill="#f4ecda"/><path fill="#76999e" d="M3 7h39v22H3z"/><path fill="#aec7c8" d="M3 10h39v19H3z"/><path stroke="#f6f1e5" stroke-width="2" d="M16 7v22M29 7v22"/><path stroke="#d4c7b0" stroke-width="4" d="M0 34h48"/></pattern>
+<g id="tree">
+<path d="M-4 0L-3-59l-21-31 22 22L2-112 4-71 21-92 4-59 5 0" fill="#777969"/>
+<path fill="url(#leaves)" d="M-43-83Q-60-87-52-108Q-60-126-41-133Q-44-150-25-151Q-16-177 7-163Q29-168 32-146Q53-142 46-121Q65-105 46-93Q47-70 22-75Q4-55-14-77Q-34-65-43-83"/>
+<path d="M-49-114q4-13 16-12q3-24 24-17q16-17 28 1Q4-177-19-154Q-41-154-38-133Q-54-129-49-114" fill="#d7df84" opacity=".45"/>
+<path d="M-46-88q20 8 31-9q16 12 25-3q22 10 39-17q13 15-4 26Q43-68 19-77Q4-58-14-77Q-34-65-46-88" fill="#407d64" opacity=".25"/>
+</g>
+<g id="bush"><path fill="url(#leaves)" d="M0 0v-15q6-21 23-14q9-21 28-12q11-12 23 2q25-1 25 18q22-4 25 21z"/></g>
+<g id="gateBody">
+<path d="M160 0H-25v160h283V83l-64-69Q185 0 160 0" fill="url(#side)" stroke="#859599" stroke-width="1"/>
+<path d="M258 106L193 45v126h65" fill="#70858b" opacity=".54"/>
+<path d="M-15 0H165Q187 0 193 14L250 79Q257 86 251 91H-15Z" fill="url(#top)"/>
+<path d="M-15 89H246q14 0 14 15v75H-15" fill="url(#metal)" stroke="#88999d"/>
+<path d="M-15 98h254q11 0 11 11v34H-15Z" fill="url(#bezel)"/>
+<rect x="142" y="116" width="79" height="10" rx="5" fill="var(--lamp,#32efa1)"/>
+<path d="M-10 9h165q11 0 17 7l40 48Q219 73 204 73H-10" fill="#485a60"/>
+<path d="M-10 12h163q11 0 15 6l39 47q4 5-5 5H-10" fill="#25353d"/>
+<path d="M165 12l46 56h-32l-46-56" fill="white" opacity=".08"/>
+</g>
+<clipPath id="passage"><rect x="189" y="385" width="422" height="160"/></clipPath>
+<g id="wing"><rect x="190" y="396" width="206" height="132" rx="11" fill="url(#glass)" stroke="#649eae" stroke-width="3"/><path d="M192 414h203m-203 91h203" stroke="white" stroke-width="3" opacity=".74"/><path d="M303 396l-45 132h30l45-132" fill="white" opacity=".28"/><path d="M320 444l17 16-17 16m25-32 17 16-17 16" stroke="#487a87" fill="none" stroke-width="6"/></g>
+<!-- 夜色、月光、灯具和路面光斑 -->
+<linearGradient id="dusk" x2="0" y2="1">
+ <stop stop-color="#050f2b" stop-opacity=".99"/><stop offset=".25" stop-color="#162d5d" stop-opacity=".95"/>
+ <stop offset=".37" stop-color="#293e69" stop-opacity=".78"/><stop offset=".59" stop-color="#041532" stop-opacity=".75"/>
+ <stop offset="1" stop-color="#071631" stop-opacity=".79"/>
+</linearGradient>
+<radialGradient id="moonshine"><stop stop-color="#c7e9ff" stop-opacity=".42"/><stop offset="1" stop-color="#9cc9ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="warm"><stop stop-color="#fffce1"/><stop offset=".14" stop-color="#ffdf95" stop-opacity=".8"/><stop offset=".45" stop-color="#ffc15e" stop-opacity=".28"/><stop offset="1" stop-color="#ffbe53" stop-opacity="0"/></radialGradient>
+<radialGradient id="pool"><stop stop-color="#ffe8a5" stop-opacity=".72"/><stop offset=".46" stop-color="#ffd278" stop-opacity=".37"/><stop offset="1" stop-color="#ffc161" stop-opacity="0"/></radialGradient>
+<linearGradient id="shaft" x2="0" y2="1"><stop stop-color="#ffe392" stop-opacity=".36"/><stop offset="1" stop-color="#ffdb85" stop-opacity=".01"/></linearGradient>
+<linearGradient id="post"><stop stop-color="#203042"/><stop offset=".6" stop-color="#566572"/><stop offset="1" stop-color="#253144"/></linearGradient>
+<g id="streetLight">
+ <ellipse cy="1" rx="16" ry="3" fill="#0e1e32" opacity=".35"/>
+ <path d="M-3 0L-2-131H2L3 0Z" fill="url(#post)"/>
+ <rect x="-5" y="-14" width="10" height="15" rx="2" fill="#293b48"/>
+ <path d="M0-116Q1-140 27-140H37" fill="none" stroke="#344756" stroke-width="4"/>
+ <path d="M22-140Q23-145 37-145H48Q55-144 57-138H22Z" fill="#253748"/>
+ <rect x="26" y="-138" width="28" height="4" rx="2" fill="#e3e4d8"/>
+</g>
+<g id="lighting">
+ <path d="M26-136L-18 4H101L53-136Z" fill="url(#shaft)"/>
+ <ellipse cx="47" cy="2" rx="89" ry="19" fill="url(#pool)"/>
+ <ellipse cx="40" cy="-135" rx="67" ry="62" fill="url(#warm)"/>
+ <rect x="25" y="-139" width="30" height="6" rx="3" fill="#fffbd4"/>
+ <path d="M2-119V-15" stroke="#f5d89b" stroke-opacity=".65" stroke-width="1.6"/>
+</g>
+<g id="litWindow"><rect width="39" height="19" fill="#ffdb95" opacity=".88"/><path d="M13 0v19M26 0v19" stroke="#5c5f67" stroke-width="2"/></g>
+<linearGradient id="asphalt" x2="0" y2="1"><stop stop-color="#616f78"/><stop offset="1" stop-color="#879297"/></linearGradient>
+<linearGradient id="cityNight" x2="0" y2="1">
+<stop stop-color="#07132f" stop-opacity=".99"/><stop offset=".33" stop-color="#162544" stop-opacity=".77"/><stop offset=".6" stop-color="#031536" stop-opacity=".72"/><stop offset="1" stop-color="#0b1d36" stop-opacity=".77"/></linearGradient>
+<g id="carWheel"><circle r="14" fill="#17232e"/><circle r="8.6" fill="#b9c6cc"/><circle r="4" fill="#677987"/></g>
+<g id="auto">
+<ellipse cx="87" cy="-2" rx="91" ry="6" fill="#121f31" opacity=".34"/>
+<path fill="currentColor" stroke="#405665" stroke-width="1.4" d="M2-14V-39L9-46L26-64Q31-69 43-69H89Q105-69 136-42L165-36Q177-32 178-11L173-7H9Z"/>
+<path d="M11-44L30-62Q34-65 47-65H90Q101-65 127-42Z" fill="#354f60"/>
+<path d="M30-61H89Q100-61 121-44L87-46L73-58H30Z" fill="#628293"/>
+<path d="M66-67v24M39-65L29-42" stroke="currentColor" stroke-width="5"/>
+<path d="M5-38L168-34M69-40V-12M124-39L130-20" fill="none" stroke="#2b4658" stroke-opacity=".36"/>
+<path d="M43-33h10m24 0h10" stroke="#445b67" stroke-width="3" stroke-linecap="round"/>
+<path d="M0-37h17l-3 9H0Z" fill="#bd4942"/>
+<path d="M153-33l18 3 4 7h-13Z" fill="#fff5cb"/>
+<path d="M2-11h174" stroke="#203746" stroke-width="4"/>
+<use href="#carWheel" x="34" y="-14"/><use href="#carWheel" x="141" y="-14"/>
+</g>
+<g id="headlights"><ellipse cx="170" cy="-26" rx="34" ry="23" fill="url(#warm)"/><path d="M153-33l18 3 4 7h-13Z" fill="#fffceb"/><path d="M0-37h17l-3 9H0Z" fill="#ff5a45"/><ellipse cx="225" cy="4" rx="98" ry="14" fill="url(#pool)"/></g>
+</defs>
+<!-- 校园背景 -->
+<g id="schoolView">
+<rect width="800" height="540" fill="url(#sky)"/>
+<g fill="white" opacity=".65"><path d="M315 105q12-14 34-12q14-26 40-20q29-31 62 2q20-2 28 15q30-2 48 15Z"/><path d="M-10 144q25-34 60-22q14-39 59-24l55 46M533 147q17-13 35-9q19-32 49-19q34-28 60 7q20-1 42 21Z"/></g>
+<path fill="#b5d2cc" d="M0 200l110-41 91 36 70-31 34 12 56-19 80 36 112-21 57 15 100-39 90 40v125H0"/>
+<g opacity=".9">
+<path d="M13 202h375v124H13zm410-27h350v150H423z" fill="url(#windows)"/>
+<path d="M337 213L437 174v147H337Z" fill="#c8bca9"/>
+<path d="M346 216l81-33v124h-81" fill="url(#windows)" opacity=".6"/>
+<path d="M432 170h347v9H432zM0 196h341v9H0z" fill="#8a745f"/>
+<path d="M431 178h13v138h-13zm199 0h13v138h-13z" fill="#faf4e3"/>
+<path d="M493 159h26v163h-26z" fill="#baa18a"/><path d="M517 158h87v167h-87z" fill="#f9f1dd"/>
+<path d="M535 230h52v91h-52z" fill="#75969c"/><path d="M561 230v90m-26-65h52m-52 26h52" stroke="#e6e6d9" stroke-width="4"/>
+<path d="M486 164l64-36 64 36" fill="#997962"/><path d="M506 164l55-32 53 32" fill="#b98d71"/>
+<circle cx="561" cy="195" r="20" fill="#fffef6" stroke="#877969" stroke-width="3"/>
+<path d="M561 179v4m0 24v4m-16-16h4m24 0h4" stroke="#88796c" stroke-width="2"/>
+<path id="clockHands" d="M561 195v-10m0 10 5 8" stroke="#4a534f" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+<path d="M0 303h800v55H0z" fill="#9ab577"/>
+</g>
+<g id="trees"></g>
+<path fill="url(#pave)" d="M408 318h92L880 483v75H-50v-75Z"/>
+<g stroke="#93a9a7" opacity=".46" stroke-width="1"><path d="M31 540l391-222M211 540l223-222M397 540l55-222M605 540L469 318M780 540L486 318M0 512H800M56 455h700M149 413h575M233 382h412M293 359h300M346 341h206M378 328h147"/></g>
+<path d="M0 304l402 14L0 470M800 298l-297 20 297 130" fill="#81ab68"/>
+<path d="M0 459L407 316v6L0 486M800 451L500 317v6l300 152" fill="#c8c8b7"/>
+<path d="M0 454L406 315l-1 4L0 469M800 442L500 315v5l300 138" fill="#f4f0dc"/>
+<g id="foreground"></g>
+<path d="M0 405L187 342 800 399V540H0Z" fill="#51716c" opacity=".09"/>
+<g class="nightOnly">
+ <rect width="800" height="540" fill="url(#dusk)"/>
+ <g fill="#deecff">
+ <path d="M49 84h1m76-62h1m48 41h1m56-31h1m75 35h1m45-44h1m15 90h1m23-46h1m69-37h1m22 92h1m42-63h1m73 35h1m21-67h1m54 104h1m54-32h1m37-78h1" stroke="#dcecff" stroke-width="2" stroke-linecap="round" opacity=".67"/>
+ <path d="M321 105h1m-35-76h1m45 34h1m70-32h1m46 99h1m49-52h1m69-40h1m12 68h1m62-8h1m-472-61h1m342 65h1m-115 31h1m-45-52h1m351 38h1m63-47h1" stroke="#fff" stroke-width="1.4" opacity=".85"/>
+ <circle cx="448" cy="79" r="92" fill="url(#moonshine)"/>
+ <path d="M457 52A28 28 0 1 0 476 89A24 24 0 0 1 457 52" fill="#fffae3"/>
+ </g>
+ <use href="#litWindow" x="387" y="205" opacity=".65"/>
+ <use href="#litWindow" x="446" y="205"/>
+ <use href="#litWindow" x="446" y="244" opacity=".72"/>
+
+ <path d="M536 231h50v22h-50zm0 25h50v23h-50zm0 26h50v20h-50Z" fill="#ffcf7c" opacity=".76"/>
+ <path d="M561 230v73" stroke="#424a57" stroke-width="4"/>
+ <circle cx="561" cy="195" r="38" fill="url(#warm)" opacity=".55"/>
+</g>
+<g>
+ <use href="#streetLight" transform="translate(399 320) scale(0.29 0.29)"/>
+ <use href="#streetLight" transform="translate(510 320) scale(-0.29 0.29)"/>
+ <use href="#streetLight" transform="translate(375 330) scale(0.48 0.48)"/>
+ <use href="#streetLight" transform="translate(535 332) scale(-0.48 0.48)"/>
+ <use href="#streetLight" transform="translate(318 350) scale(0.86 0.86)"/>
+ <use href="#streetLight" transform="translate(612 359) scale(-0.86 0.86)"/>
+ <use href="#streetLight" transform="translate(696 408) scale(-1.45 1.45)"/>
+</g>
+<g class="nightOnly">
+ <use href="#lighting" transform="translate(399 320) scale(0.29 0.29)"/>
+ <use href="#lighting" transform="translate(510 320) scale(-0.29 0.29)"/>
+ <use href="#lighting" transform="translate(375 330) scale(0.48 0.48)"/>
+ <use href="#lighting" transform="translate(535 332) scale(-0.48 0.48)"/>
+ <use href="#lighting" transform="translate(318 350) scale(0.86 0.86)"/>
+ <use href="#lighting" transform="translate(612 359) scale(-0.86 0.86)"/>
+ <use href="#lighting" transform="translate(696 408) scale(-1.45 1.45)"/>
+</g>
+</g>
+<!-- 出口朝向城市街道 -->
+<g id="cityView">
+<rect width="800" height="540" fill="url(#sky)"/>
+<g fill="white" opacity=".65"><path d="M315 105q12-14 34-12q14-26 40-20q29-31 62 2q20-2 28 15q30-2 48 15Z"/><path d="M-10 144q25-34 60-22q14-39 59-24l55 46M533 147q17-13 35-9q19-32 49-19q34-28 60 7q20-1 42 21Z"/></g>
+<path d="M0 183H136V90h51v90h89v-41h74v31h38v-65h41v37h31v-20h65v22h27V82h54v70h77v-36h117v156H0Z" fill="#94b6c9" opacity=".6"/>
+<rect y="230" width="800" height="310" fill="url(#pave)"/><rect x="17" y="109" width="61" height="10" fill="#93a8b6"/><rect x="0" y="116" width="123" height="119" fill="#f1e5d2"/><rect x="0" y="116" width="12" height="119" fill="#526e7e" opacity=".3"/><rect x="18" y="123" width="10" height="10" fill="#788fa1"/><rect x="34" y="123" width="10" height="10" fill="#788fa1"/><rect x="50" y="123" width="10" height="10" fill="#788fa1"/><rect x="66" y="123" width="10" height="10" fill="#788fa1"/><rect x="82" y="123" width="10" height="10" fill="#788fa1"/><rect x="98" y="123" width="10" height="10" fill="#788fa1"/><rect x="18" y="140" width="10" height="10" fill="#788fa1"/><rect x="34" y="140" width="10" height="10" fill="#788fa1"/><rect x="50" y="140" width="10" height="10" fill="#788fa1"/><rect x="66" y="140" width="10" height="10" fill="#788fa1"/><rect x="82" y="140" width="10" height="10" fill="#788fa1"/><rect x="98" y="140" width="10" height="10" fill="#788fa1"/><rect x="18" y="157" width="10" height="10" fill="#788fa1"/><rect x="34" y="157" width="10" height="10" fill="#788fa1"/><rect x="50" y="157" width="10" height="10" fill="#788fa1"/><rect x="66" y="157" width="10" height="10" fill="#788fa1"/><rect x="82" y="157" width="10" height="10" fill="#788fa1"/><rect x="98" y="157" width="10" height="10" fill="#788fa1"/><rect x="18" y="174" width="10" height="10" fill="#788fa1"/><rect x="34" y="174" width="10" height="10" fill="#788fa1"/><rect x="50" y="174" width="10" height="10" fill="#788fa1"/><rect x="66" y="174" width="10" height="10" fill="#788fa1"/><rect x="82" y="174" width="10" height="10" fill="#788fa1"/><rect x="98" y="174" width="10" height="10" fill="#788fa1"/><rect x="250" y="100" width="56" height="10" fill="#93a8b6"/><rect x="233" y="107" width="113" height="128" fill="#c9d5dc"/><rect x="233" y="107" width="12" height="128" fill="#526e7e" opacity=".3"/><rect x="251" y="114" width="10" height="10" fill="#6a889e"/><rect x="267" y="114" width="10" height="10" fill="#6a889e"/><rect x="283" y="114" width="10" height="10" fill="#6a889e"/><rect x="299" y="114" width="10" height="10" fill="#6a889e"/><rect x="315" y="114" width="10" height="10" fill="#6a889e"/><rect x="331" y="114" width="10" height="10" fill="#6a889e"/><rect x="251" y="131" width="10" height="10" fill="#6a889e"/><rect x="267" y="131" width="10" height="10" fill="#6a889e"/><rect x="283" y="131" width="10" height="10" fill="#6a889e"/><rect x="299" y="131" width="10" height="10" fill="#6a889e"/><rect x="315" y="131" width="10" height="10" fill="#6a889e"/><rect x="331" y="131" width="10" height="10" fill="#6a889e"/><rect x="251" y="148" width="10" height="10" fill="#6a889e"/><rect x="267" y="148" width="10" height="10" fill="#6a889e"/><rect x="283" y="148" width="10" height="10" fill="#6a889e"/><rect x="299" y="148" width="10" height="10" fill="#6a889e"/><rect x="315" y="148" width="10" height="10" fill="#6a889e"/><rect x="331" y="148" width="10" height="10" fill="#6a889e"/><rect x="251" y="165" width="10" height="10" fill="#6a889e"/><rect x="267" y="165" width="10" height="10" fill="#6a889e"/><rect x="283" y="165" width="10" height="10" fill="#6a889e"/><rect x="299" y="165" width="10" height="10" fill="#6a889e"/><rect x="315" y="165" width="10" height="10" fill="#6a889e"/><rect x="331" y="165" width="10" height="10" fill="#6a889e"/><rect x="251" y="182" width="10" height="10" fill="#6a889e"/><rect x="267" y="182" width="10" height="10" fill="#6a889e"/><rect x="283" y="182" width="10" height="10" fill="#6a889e"/><rect x="299" y="182" width="10" height="10" fill="#6a889e"/><rect x="315" y="182" width="10" height="10" fill="#6a889e"/><rect x="331" y="182" width="10" height="10" fill="#6a889e"/><rect x="353" y="140" width="46" height="10" fill="#93a8b6"/><rect x="336" y="147" width="92" height="88" fill="#e5dbcb"/><rect x="336" y="147" width="12" height="88" fill="#526e7e" opacity=".3"/><rect x="354" y="154" width="10" height="10" fill="#78929f"/><rect x="370" y="154" width="10" height="10" fill="#78929f"/><rect x="386" y="154" width="10" height="10" fill="#78929f"/><rect x="402" y="154" width="10" height="10" fill="#78929f"/><rect x="354" y="171" width="10" height="10" fill="#78929f"/><rect x="370" y="171" width="10" height="10" fill="#78929f"/><rect x="386" y="171" width="10" height="10" fill="#78929f"/><rect x="402" y="171" width="10" height="10" fill="#78929f"/><rect x="444" y="152" width="42" height="10" fill="#93a8b6"/><rect x="427" y="159" width="85" height="76" fill="#cfdee1"/><rect x="427" y="159" width="12" height="76" fill="#526e7e" opacity=".3"/><rect x="445" y="166" width="10" height="10" fill="#8fa8b7"/><rect x="461" y="166" width="10" height="10" fill="#8fa8b7"/><rect x="477" y="166" width="10" height="10" fill="#8fa8b7"/><rect x="493" y="166" width="10" height="10" fill="#8fa8b7"/><rect x="445" y="183" width="10" height="10" fill="#8fa8b7"/><rect x="461" y="183" width="10" height="10" fill="#8fa8b7"/><rect x="477" y="183" width="10" height="10" fill="#8fa8b7"/><rect x="493" y="183" width="10" height="10" fill="#8fa8b7"/><rect x="518" y="85" width="51" height="10" fill="#93a8b6"/><rect x="501" y="92" width="103" height="143" fill="#d4e3e8"/><rect x="501" y="92" width="12" height="143" fill="#526e7e" opacity=".3"/><rect x="519" y="99" width="10" height="10" fill="#6287a3"/><rect x="535" y="99" width="10" height="10" fill="#6287a3"/><rect x="551" y="99" width="10" height="10" fill="#6287a3"/><rect x="567" y="99" width="10" height="10" fill="#6287a3"/><rect x="583" y="99" width="10" height="10" fill="#6287a3"/><rect x="519" y="116" width="10" height="10" fill="#6287a3"/><rect x="535" y="116" width="10" height="10" fill="#6287a3"/><rect x="551" y="116" width="10" height="10" fill="#6287a3"/><rect x="567" y="116" width="10" height="10" fill="#6287a3"/><rect x="583" y="116" width="10" height="10" fill="#6287a3"/><rect x="519" y="133" width="10" height="10" fill="#6287a3"/><rect x="535" y="133" width="10" height="10" fill="#6287a3"/><rect x="551" y="133" width="10" height="10" fill="#6287a3"/><rect x="567" y="133" width="10" height="10" fill="#6287a3"/><rect x="583" y="133" width="10" height="10" fill="#6287a3"/><rect x="519" y="150" width="10" height="10" fill="#6287a3"/><rect x="535" y="150" width="10" height="10" fill="#6287a3"/><rect x="551" y="150" width="10" height="10" fill="#6287a3"/><rect x="567" y="150" width="10" height="10" fill="#6287a3"/><rect x="583" y="150" width="10" height="10" fill="#6287a3"/><rect x="519" y="167" width="10" height="10" fill="#6287a3"/><rect x="535" y="167" width="10" height="10" fill="#6287a3"/><rect x="551" y="167" width="10" height="10" fill="#6287a3"/><rect x="567" y="167" width="10" height="10" fill="#6287a3"/><rect x="583" y="167" width="10" height="10" fill="#6287a3"/><rect x="519" y="184" width="10" height="10" fill="#6287a3"/><rect x="535" y="184" width="10" height="10" fill="#6287a3"/><rect x="551" y="184" width="10" height="10" fill="#6287a3"/><rect x="567" y="184" width="10" height="10" fill="#6287a3"/><rect x="583" y="184" width="10" height="10" fill="#6287a3"/><rect x="624" y="123" width="42" height="10" fill="#93a8b6"/><rect x="607" y="130" width="85" height="105" fill="#e5cfb2"/><rect x="607" y="130" width="12" height="105" fill="#526e7e" opacity=".3"/><rect x="625" y="137" width="10" height="10" fill="#919eaa"/><rect x="641" y="137" width="10" height="10" fill="#919eaa"/><rect x="657" y="137" width="10" height="10" fill="#919eaa"/><rect x="673" y="137" width="10" height="10" fill="#919eaa"/><rect x="625" y="154" width="10" height="10" fill="#919eaa"/><rect x="641" y="154" width="10" height="10" fill="#919eaa"/><rect x="657" y="154" width="10" height="10" fill="#919eaa"/><rect x="673" y="154" width="10" height="10" fill="#919eaa"/><rect x="625" y="171" width="10" height="10" fill="#919eaa"/><rect x="641" y="171" width="10" height="10" fill="#919eaa"/><rect x="657" y="171" width="10" height="10" fill="#919eaa"/><rect x="673" y="171" width="10" height="10" fill="#919eaa"/><rect x="707" y="91" width="61" height="10" fill="#93a8b6"/><rect x="690" y="98" width="123" height="137" fill="#b5ccda"/><rect x="690" y="98" width="12" height="137" fill="#526e7e" opacity=".3"/><rect x="708" y="105" width="10" height="10" fill="#728d9f"/><rect x="724" y="105" width="10" height="10" fill="#728d9f"/><rect x="740" y="105" width="10" height="10" fill="#728d9f"/><rect x="756" y="105" width="10" height="10" fill="#728d9f"/><rect x="772" y="105" width="10" height="10" fill="#728d9f"/><rect x="788" y="105" width="10" height="10" fill="#728d9f"/><rect x="708" y="122" width="10" height="10" fill="#728d9f"/><rect x="724" y="122" width="10" height="10" fill="#728d9f"/><rect x="740" y="122" width="10" height="10" fill="#728d9f"/><rect x="756" y="122" width="10" height="10" fill="#728d9f"/><rect x="772" y="122" width="10" height="10" fill="#728d9f"/><rect x="788" y="122" width="10" height="10" fill="#728d9f"/><rect x="708" y="139" width="10" height="10" fill="#728d9f"/><rect x="724" y="139" width="10" height="10" fill="#728d9f"/><rect x="740" y="139" width="10" height="10" fill="#728d9f"/><rect x="756" y="139" width="10" height="10" fill="#728d9f"/><rect x="772" y="139" width="10" height="10" fill="#728d9f"/><rect x="788" y="139" width="10" height="10" fill="#728d9f"/><rect x="708" y="156" width="10" height="10" fill="#728d9f"/><rect x="724" y="156" width="10" height="10" fill="#728d9f"/><rect x="740" y="156" width="10" height="10" fill="#728d9f"/><rect x="756" y="156" width="10" height="10" fill="#728d9f"/><rect x="772" y="156" width="10" height="10" fill="#728d9f"/><rect x="788" y="156" width="10" height="10" fill="#728d9f"/><rect x="708" y="173" width="10" height="10" fill="#728d9f"/><rect x="724" y="173" width="10" height="10" fill="#728d9f"/><rect x="740" y="173" width="10" height="10" fill="#728d9f"/><rect x="756" y="173" width="10" height="10" fill="#728d9f"/><rect x="772" y="173" width="10" height="10" fill="#728d9f"/><rect x="788" y="173" width="10" height="10" fill="#728d9f"/><rect x="297" y="196" width="135" height="51" fill="#ede5da"/><rect x="303" y="211" width="124" height="34" fill="#506e7d"/><rect x="306" y="215" width="27" height="27" fill="#aac3c9"/><rect x="336" y="215" width="27" height="27" fill="#aac3c9"/><rect x="366" y="215" width="27" height="27" fill="#aac3c9"/><rect x="396" y="215" width="27" height="27" fill="#aac3c9"/><rect x="297" y="193" width="135" height="19" fill="#855354"/><text x="379" y="208" font-size="12" fill="white" text-anchor="middle" font-weight="600">花 店</text><rect x="433" y="196" width="135" height="51" fill="#ede5da"/><rect x="439" y="211" width="124" height="34" fill="#506e7d"/><rect x="442" y="215" width="27" height="27" fill="#aac3c9"/><rect x="472" y="215" width="27" height="27" fill="#aac3c9"/><rect x="502" y="215" width="27" height="27" fill="#aac3c9"/><rect x="532" y="215" width="27" height="27" fill="#aac3c9"/><rect x="433" y="193" width="135" height="19" fill="#336961"/><text x="500" y="208" font-size="12" fill="white" text-anchor="middle" font-weight="600">书 店</text><rect x="569" y="196" width="135" height="51" fill="#ede5da"/><rect x="575" y="211" width="124" height="34" fill="#506e7d"/><rect x="578" y="215" width="27" height="27" fill="#aac3c9"/><rect x="608" y="215" width="27" height="27" fill="#aac3c9"/><rect x="638" y="215" width="27" height="27" fill="#aac3c9"/><rect x="668" y="215" width="27" height="27" fill="#aac3c9"/><rect x="569" y="193" width="135" height="19" fill="#3f6796"/><text x="625" y="208" font-size="12" fill="white" text-anchor="middle" font-weight="600">便 利 店</text><rect x="705" y="196" width="135" height="51" fill="#ede5da"/><rect x="711" y="211" width="124" height="34" fill="#506e7d"/><rect x="714" y="215" width="27" height="27" fill="#aac3c9"/><rect x="744" y="215" width="27" height="27" fill="#aac3c9"/><rect x="774" y="215" width="27" height="27" fill="#aac3c9"/><rect x="804" y="215" width="27" height="27" fill="#aac3c9"/><rect x="705" y="193" width="135" height="19" fill="#ab6941"/><text x="772" y="208" font-size="12" fill="white" text-anchor="middle" font-weight="600">面 包 店</text><path d="M0 249H800" stroke="#c2c7bd" stroke-width="6"/>
+<use href="#tree" transform="translate(51 248) scale(.98)"/><use href="#tree" transform="translate(301 248) scale(.83)"/>
+<use href="#tree" transform="translate(738 249) scale(.87)"/>
+
+<rect y="264" width="800" height="139" fill="url(#asphalt)"/>
+<path d="M0 265H800M0 402H800" stroke="#a3a9a9" stroke-width="5"/>
+<path d="M0 271H800M0 394H800" stroke="#fffbe7" stroke-width="3"/>
+<path d="M0 325H386M0 330H386M531 325H800M531 330H800" stroke="#ffd35f" stroke-width="2"/>
+<path d="M0 296H391M550 296H800M0 361H364M550 361H800" stroke="#f5f6f1" stroke-width="2" stroke-dasharray="37 36"/>
+<path d="M362 335L329 391M550 274L562 320" stroke="#f8f8f4" stroke-width="6"/>
+<path d="M0 439H800M0 505H800M415 405L257 540M453 405L405 540M488 405L570 540M529 405L742 540" stroke="#a6b2b1" fill="none" stroke-width="1.5"/>
+<path d="M0 418H800" stroke="#dbb560" stroke-width="14"/><path d="M0 418H800" stroke="#f5d487" stroke-width="10" stroke-dasharray="3 4"/>
+<path d="M0 249H800" stroke="#f8d68c" stroke-width="5"/><path d="M409.0 274H503.0l1.85 5.0H406.55Z" fill="#f8f9f2"/><path d="M404.1 284H506.675l2.1164 5.72H401.29720000000003Z" fill="#f8f9f2"/><path d="M398.71 295H510.7175l2.40944 6.512H395.51912Z" fill="#f8f9f2"/><path d="M392.83 307H515.1275l2.7291199999999995 7.3759999999999994H389.21576Z" fill="#f8f9f2"/><path d="M385.97 321H520.2725l3.10208 8.384H381.86184000000003Z" fill="#f8f9f2"/><path d="M378.13 337H526.1525l3.52832 9.536H373.45736Z" fill="#f8f9f2"/><path d="M369.31 355H532.7675l4.00784 10.832H364.00232Z" fill="#f8f9f2"/><path d="M359.02 376H540.485l4.567279999999999 12.344H352.97144Z" fill="#f8f9f2"/><use href="#auto" transform="translate(711 313) scale(-.79 .79)" color="#f4f6ef"/>
+<use href="#auto" transform="translate(123 378) scale(1.16)" color="#407eaa"/>
+<use href="#streetLight" transform="translate(339 257) scale(.9)"/>
+<use href="#streetLight" transform="translate(700 257) scale(-.9 .9)"/>
+<use href="#streetLight" transform="translate(776 421) scale(-1.34 1.34)"/>
+<path d="M524 259V175" stroke="#394957" stroke-width="5"/>
+<rect x="511" y="156" width="26" height="46" rx="4" fill="#202e38" stroke="#a5b7bd" stroke-width="1.5"/>
+<circle cx="524" cy="168" r="8" fill="#522f36"/><circle cx="524" cy="189" r="9" fill="#133b35"/><g stroke="#61ff93" fill="none" stroke-width="1.7" stroke-linecap="round"><circle cx="525" cy="183.7" r="1.2"/><path d="M520 189l4-3 4 3m-4-3v4l-4 5m4-5 4 5"/></g><g class="nightOnly"><rect width="800" height="540" fill="url(#cityNight)"/><g fill="#deecff">
+ <path d="M49 84h1m76-62h1m48 41h1m56-31h1m75 35h1m45-44h1m15 90h1m23-46h1m69-37h1m22 92h1m42-63h1m73 35h1m21-67h1m54 104h1m54-32h1m37-78h1" stroke="#dcecff" stroke-width="2" stroke-linecap="round" opacity=".67"/>
+ <path d="M321 105h1m-35-76h1m45 34h1m70-32h1m46 99h1m49-52h1m69-40h1m12 68h1m62-8h1m-472-61h1m342 65h1m-115 31h1m-45-52h1m351 38h1m63-47h1" stroke="#fff" stroke-width="1.4" opacity=".85"/>
+ <circle cx="448" cy="79" r="92" fill="url(#moonshine)"/>
+ <path d="M457 52A28 28 0 1 0 476 89A24 24 0 0 1 457 52" fill="#fffae3"/>
+ </g>
+<rect x="66" y="123" width="10" height="10" fill="#bde6ff" opacity=".8"/><rect x="98" y="123" width="10" height="10" fill="#bde6ff" opacity=".8"/><rect x="18" y="140" width="10" height="10" fill="#bde6ff" opacity=".8"/><rect x="66" y="140" width="10" height="10" fill="#ffc86c" opacity=".8"/><rect x="34" y="157" width="10" height="10" fill="#bde6ff" opacity=".8"/><rect x="66" y="157" width="10" height="10" fill="#bde6ff" opacity=".8"/><rect x="82" y="157" width="10" height="10" fill="#bde6ff" opacity=".8"/><rect x="50" y="174" width="10" height="10" fill="#bde6ff" opacity=".8"/><rect x="98" y="174" width="10" height="10" fill="#fff1aa" opacity=".8"/><rect x="445" y="166" width="10" height="10" fill="#ffc86c" opacity=".8"/><rect x="493" y="166" width="10" height="10" fill="#fff1aa" opacity=".8"/><rect x="445" y="183" width="10" height="10" fill="#bde6ff" opacity=".8"/><rect x="461" y="183" width="10" height="10" fill="#ffc86c" opacity=".8"/><rect x="477" y="183" width="10" height="10" fill="#fff1aa" opacity=".8"/><rect x="519" y="99" width="10" height="10" fill="#ffc86c" opacity=".8"/><rect x="535" y="99" width="10" height="10" fill="#ffc86c" opacity=".8"/><rect x="551" y="99" width="10" height="10" fill="#ffc86c" opacity=".8"/><rect x="583" y="99" width="10" height="10" fill="#ffc86c" opacity=".8"/><rect x="535" y="116" width="10" height="10" fill="#fff1aa" opacity=".8"/><rect x="567" y="116" width="10" height="10" fill="#ffc86c" opacity=".8"/><rect x="583" y="116" width="10" height="10" fill="#bde6ff" opacity=".8"/><rect x="583" y="184" width="10" height="10" fill="#bde6ff" opacity=".8"/><rect x="625" y="137" width="10" height="10" fill="#bde6ff" opacity=".8"/><rect x="657" y="137" width="10" height="10" fill="#fff1aa" opacity=".8"/><rect x="657" y="154" width="10" height="10" fill="#ffc86c" opacity=".8"/><rect x="625" y="171" width="10" height="10" fill="#fff1aa" opacity=".8"/><rect x="708" y="105" width="10" height="10" fill="#fff1aa" opacity=".8"/><rect x="756" y="105" width="10" height="10" fill="#fff1aa" opacity=".8"/><rect x="788" y="105" width="10" height="10" fill="#fff1aa" opacity=".8"/><rect x="306" y="215" width="27" height="27" fill="#ffe2a2" opacity=".72"/><rect x="336" y="215" width="27" height="27" fill="#ffe2a2" opacity=".72"/><rect x="366" y="215" width="27" height="27" fill="#ffe2a2" opacity=".72"/><rect x="396" y="215" width="27" height="27" fill="#ffe2a2" opacity=".72"/><text x="379" y="208" font-size="12" fill="white" text-anchor="middle" font-weight="600">花 店</text><rect x="442" y="215" width="27" height="27" fill="#ffe2a2" opacity=".72"/><rect x="472" y="215" width="27" height="27" fill="#ffe2a2" opacity=".72"/><rect x="502" y="215" width="27" height="27" fill="#ffe2a2" opacity=".72"/><rect x="532" y="215" width="27" height="27" fill="#ffe2a2" opacity=".72"/><text x="500" y="208" font-size="12" fill="white" text-anchor="middle" font-weight="600">书 店</text><rect x="578" y="215" width="27" height="27" fill="#ffe2a2" opacity=".72"/><rect x="608" y="215" width="27" height="27" fill="#ffe2a2" opacity=".72"/><rect x="638" y="215" width="27" height="27" fill="#ffe2a2" opacity=".72"/><rect x="668" y="215" width="27" height="27" fill="#ffe2a2" opacity=".72"/><text x="625" y="208" font-size="12" fill="white" text-anchor="middle" font-weight="600">便 利 店</text><rect x="714" y="215" width="27" height="27" fill="#ffe2a2" opacity=".72"/><rect x="744" y="215" width="27" height="27" fill="#ffe2a2" opacity=".72"/><rect x="774" y="215" width="27" height="27" fill="#ffe2a2" opacity=".72"/><rect x="804" y="215" width="27" height="27" fill="#ffe2a2" opacity=".72"/><g stroke="#61ff93" fill="none" stroke-width="1.7" stroke-linecap="round"><circle cx="525" cy="183.7" r="1.2"/><path d="M520 189l4-3 4 3m-4-3v4l-4 5m4-5 4 5"/></g>
+<use href="#lighting" transform="translate(339 257) scale(.9)"/>
+<use href="#lighting" transform="translate(700 257) scale(-.9 .9)"/>
+<use href="#lighting" transform="translate(776 421) scale(-1.34 1.34)"/>
+<use href="#headlights" transform="translate(711 313) scale(-.79 .79)"/>
+<use href="#headlights" transform="translate(123 378) scale(1.16)"/>
+</g></g>
+<!-- 两扇门分别向两侧收起 -->
+<g id="doorGroup" clip-path="url(#passage)"><g id="leftPane" class="door"><use href="#wing"/></g><g id="rightPane" class="door"><use href="#wing" transform="translate(800 0) scale(-1 1)"/></g></g>
+<use href="#gateBody" transform="translate(0 374)"/><use href="#gateBody" transform="translate(800 374) scale(-1 1)"/>
+<g transform="translate(693 413) skewX(-27)" stroke="#a4babb" stroke-width="3.5" fill="none" stroke-linecap="round"><path d="M-30 6l30-15 30 15M-30 18L0 3l30 15"/></g>
+<g class="nightOnly">
+ <path d="M0 374H168Q188 374 196 389L260 460V540H0ZM800 374H632Q612 374 604 389L540 460V540H800Z" fill="#071733" opacity=".47"/>
+
+</g>
+<!-- 仿真显示屏，通行时只展示提示、姓名和箭头 -->
+<ellipse cx="132" cy="411" rx="66" ry="10" fill="#030c0e" opacity=".5"/>
+<rect x="86" y="398" width="97" height="14" rx="6" fill="url(#metal)"/><rect x="118" y="337" width="34" height="68" rx="3" fill="url(#metal)"/>
+<rect x="62" y="82" width="237" height="290" rx="22" fill="#53676d" opacity=".28"/>
+<rect x="55" y="76" width="238" height="292" rx="21" fill="url(#metal)" stroke="#526169" stroke-width="2"/>
+<rect x="58" y="78" width="231" height="286" rx="19" fill="url(#bezel)" stroke="#10181c" stroke-width="2"/>
+<circle cx="174" cy="96" r="9" fill="#080f13" stroke="#475259"/><circle cx="174" cy="96" r="5" fill="#1f3549"/><circle cx="176" cy="94" r="2" fill="#6494ac"/>
+<rect x="69" y="113" width="209" height="226" rx="5" fill="url(#screen)" stroke="#030b0c"/>
+<path d="M146 351h55" stroke="#070f12" stroke-width="4" stroke-linecap="round"/>
+<g text-anchor="middle" fill="#fff" font-weight="600">
+<text id="message" x="174" y="175" font-size="35">欢迎回校</text>
+<text id="student" x="174" y="225" font-weight="400" font-size="28">小红</text>
+</g>
+<g id="signal" transform="translate(174 280)"><path d="M0-33L-34 1H-13V32H13V1H34Z" fill="#3def9e"/></g>
+</svg>
+<div class="overlay"><div class="pill"><svg class="i"><use href="#pin"/></svg><span id="where">入口闸机</span></div><div class="pill"><span id="dayName">星期日</span><span id="clock">17:00</span></div></div>
+</div>
+<div class="info" role="status"><div class="state"><div class="disk"><svg class="i"><use id="stateIcon" href="#ok"/></svg></div>
+<div><h3 id="result">正常入校</h3><p id="description">示例预览 · 小红在住宿生返校时段内到达</p></div></div><span id="gateStatus">闸门已开</span></div>
+<div id="notice" hidden role="status"></div>
+</section>
+<section class="panel settings" aria-label="演示设置">
+<div class="row"><h2>演示设置</h2><button id="reset" class="link"><svg class="i"><use href="#resetIcon"/></svg>重置</button></div>
+<div class="setting"><div class="label">通行方向</div>
+<div class="switch" role="group" aria-label="通行方向"><button id="entry" aria-pressed="true"><svg class="i"><use href="#enter"/></svg>入口</button>
+<button id="exit" aria-pressed="false"><svg class="i"><use href="#leave"/></svg>出口</button></div></div>
+<div class="controls">
+<label><span class="label">模拟星期</span><span class="field" style="display:block"><svg class="i"><use href="#calendar"/></svg><select id="day">
+<option value="1">星期一</option><option value="2">星期二</option><option value="3">星期三</option><option value="4">星期四</option><option value="5">星期五</option><option value="6">星期六</option><option value="0" selected>星期日</option></select></span></label>
+<div class="timeControl"><label for="time" class="label">模拟时间</label>
+<div class="timeField"><input id="time" type="time" step="60" value="17:00" aria-describedby="timeHint" required>
+<button id="pickTime" aria-haspopup="dialog" aria-controls="timeDialog" aria-label="选择模拟时间" title="选择模拟时间"><svg class="i"><use href="#watch"/></svg></button></div></div>
+</div>
+<p id="timeHint">点击时钟图标选择时间</p>
+<div class="students"><div class="row"><span class="label">选择学生</span><span class="small">点击头像模拟刷脸</span></div></div>
+</section></div>
+<section class="panel quick"><h2>快捷演示</h2><div class="examples"></div></section>
+<p class="foot"><svg class="i"><use href="#circleInfo"/></svg>三位学生仅作举例。刷脸、闸门开合与班主任通知均为网页模拟，不使用摄像头或真实闸机。</p>
+</main>
+<dialog id="timeDialog" aria-labelledby="timeHeading">
+<div class="row"><h2 id="timeHeading">选择模拟时间</h2><button class="link close" aria-label="关闭时间选择"><svg class="i"><use href="#no"/></svg></button></div>
+<div class="content"><div class="controls">
+<label><span class="label">小时（24 小时制）</span><select id="hour"></select></label>
+<label><span class="label">分钟</span><select id="minute"></select></label>
+</div><div class="buttons"><button id="cancelTime">取消</button><button id="applyTime">确定</button></div></div>
+</dialog>
+<dialog id="rules" aria-labelledby="ruleTitle">
+<div class="row"><h2 id="ruleTitle">通行规则</h2><button class="link close" aria-label="关闭规则"><svg class="i"><use href="#no"/></svg></button></div>
+<div class="content">
+<h3>入口 · 到校考勤</h3>
+<table><thead><tr><th>学生</th><th>星期日</th><th>周一至周五</th><th>星期六</th></tr></thead>
+<tbody><tr><td>走读生</td><td>不可入校</td><td>06:30–07:30</td><td>不可入校</td></tr><tr><td>住宿生</td><td>16:30–19:00</td><td>已在校</td><td>不可入校</td></tr></tbody></table>
+<p>入校时段开始前不放行。时段结束后迟到不超过 60 分钟，模拟开闸并通知班主任。迟到超过 60 分钟不放行。例如，走读生周一 08:30 仍可入校，08:31 则不可入校。</p>
+<h3>出口 · 离校考勤</h3>
+<table><thead><tr><th>学生</th><th>周一至周四</th><th>周五</th><th>周末</th></tr></thead><tbody>
+<tr><td>走读 · 不晚修</td><td>17:30–19:00</td><td>16:45–19:00</td><td>不可出校</td></tr>
+<tr><td>走读 · 晚修</td><td>22:00–22:30</td><td>16:45–19:00</td><td>不可出校</td></tr>
+<tr><td>住宿</td><td>不可出校</td><td>16:45–19:00</td><td>不可出校</td></tr>
+</tbody></table>
+<p>出校只在规定时段放行。所有时间精确到分钟，起止时刻均包括在内。</p>
+<h3>怎样演示？</h3>
+<p>选择方向、星期和时间，点击任意学生模拟刷脸，也可以直接点击快捷演示。18:30 后至次日 06:30 前，校园和城市道路会自动切换为夜景并点亮路灯。每次刷脸都是独立情景，按所选条件判断，不需要先入校才能演示出校。重置只恢复首页预览，不清空记录。</p>
+</div></dialog>
+<dialog id="logs" aria-labelledby="logTitle">
+<div class="row"><h2 id="logTitle">考勤记录</h2><button class="link close" aria-label="关闭记录"><svg class="i"><use href="#no"/></svg></button></div>
+<div class="content"><div class="tools"><span>仅保留本次演示的记录，刷新后清空。</span><button id="clear">清空记录</button></div>
+<p id="empty">暂无记录，点击学生头像即可模拟刷脸。</p>
+<table id="logTable" hidden><thead><tr><th>模拟时间</th><th>学生</th><th>方向</th><th>结果与说明</th></tr></thead><tbody id="records"></tbody></table>
+</div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const people=[
+ {name:'小明',avatar:'明',role:'走读 · 不晚修',kind:'day'},
+ {name:'小强',avatar:'强',role:'走读 · 参加晚修',kind:'evening'},
+ {name:'小红',avatar:'红',role:'住宿生',kind:'board'}
+];
+const scenarios=[
+ ['正常入校',true,1,'07:15',0],
+ ['迟到提醒',true,1,'07:45',0],
+ ['超时拦截',true,1,'08:31',0],
+ ['晚修离校',false,2,'22:10',1],
+ ['住宿返校',true,0,'17:00',2]
+];
+const weekday=d=>'星期'+'日一二三四五六'[d];
+const minutes=t=>Number(t.slice(0,2))*60+Number(t.slice(3,5));
+const svgIcon=id=>'<svg class="i" aria-hidden="true"><use href="#'+id+'"/></svg>';
+// 校园树木的布置与网页里的时钟
+function plants(layer,items){
+ $(layer).innerHTML=items.map(([x,y,k,shape='tree'])=>'<use href="#'+shape+'" transform="translate('+x+' '+y+') scale('+k+')" />').join('');
+}
+plants('trees',[[65,333,1.12],[288,331,.65],[345,322,.48],[393,320,.32],[512,317,.32],[616,327,.56],[661,324,.81],[724,315,1.13],[378,322,.24,'bush'],[497,324,.37,'bush'],[540,330,.54,'bush'],[591,331,.58,'bush']]);
+plants('foreground',[[25,395,1.76],[315,340,.46],[787,365,1.54],[720,378,.99],[640,361,.66],[285,357,.5,'bush'],[335,339,.32,'bush'],[611,378,.95,'bush'],[561,348,.49,'bush'],[686,407,1.25,'bush'],[-22,388,1.23,'bush']]);
+// 所有通行时段采用 24 小时制，开始和结束时刻都允许通行。
+function judge(inward,day,time,p){
+ const boarding=p.kind==='board', t=minutes(time);
+ const denied=reason=>({type:'no',msg:inward?'不可入校':'不可出校',reason});
+ let start,end;
+ if(inward){
+   if(day===6)return denied('周六不安排入校');
+   if(boarding){
+     if(day!==0)return denied('住宿生周一至周五已在校');
+     start='16:30';end='19:00';
+   }else{
+     if(day===0)return denied('走读生周日不安排入校');
+     start='06:30';end='07:30';
+   }
+   if(t<minutes(start))return denied('尚未到入校时间，'+start+' 开始入校');
+   const late=t-minutes(end);
+   if(late>60)return denied('迟到 '+late+' 分钟，超过 1 小时，请联系老师');
+   if(late>0)return {type:'late',msg:'已迟到',reason:'迟到 '+late+' 分钟，允许入校',late};
+ }else{
+   if(day===6||day===0)return denied('周末不安排出校');
+   if(day===5){ start='16:45';end='19:00'; }
+   else if(boarding)return denied('住宿生周一至周四不可出校');
+   else if(p.kind==='evening'){ start='22:00';end='22:30'; }
+   else{ start='17:30';end='19:00'; }
+   if(t<minutes(start)||t>minutes(end))return denied('允许出校时段为 '+start+'–'+end);
+ }
+ return {type:'ok',msg:inward?'欢迎回校':'请通行',reason:'符合'+(inward?'入校':'出校')+'时段 '+start+'–'+end};
+}
+let inward=true,log=[],scanTimer,closeTimer,active=-1;
+const students=people.map((p,i)=>{
+ const btn=document.createElement('button');
+ btn.className='person';btn.setAttribute('aria-label',p.name+'，'+p.role+'，模拟刷脸');
+ btn.innerHTML='<span class="avatar">'+p.avatar+'</span><span><strong>'+p.name+'</strong><small>'+p.role+'</small></span>'+svgIcon('scan');
+ btn.onclick=()=>scan(i);
+ document.querySelector('.students').append(btn);return btn;
+});
+scenarios.forEach(([title,dir,d,time,i])=>{
+ const btn=document.createElement('button');
+ btn.innerHTML=svgIcon('play')+title;
+ btn.title=people[i].name+' · '+weekday(d)+' '+time+' · '+(dir?'入口':'出口');
+ btn.onclick=()=>{setOptions(dir,d,time);scan(i)};
+ document.querySelector('.examples').append(btn);
+});
+function selectPerson(i){students.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))}
+function gate(isOpen){
+ $('visual').classList.toggle('open',isOpen);
+ $('gateStatus').textContent=isOpen?'闸门已开':'闸门已关';
+}
+function paint(type,msg,name,title,desc){
+ const [accent,wash,lamp,icon]={
+  ok:['#087561','#e4f5ee','#3def9e','ok'],no:['#b13332','#ffeded','#ff665d','no'],
+  late:['#ad5b06','#fff3dc','#ffb73d','watch'],wait:['#476774','#e9f1f5','#a8c9d7','scan'],
+  scan:['#176990','#e7f5ff','#63d2ff','scan']
+ }[type];
+ const v=$('visual').style;
+ v.setProperty('--accent',accent);v.setProperty('--wash',wash);v.setProperty('--lamp',lamp);
+ $('message').textContent=msg;$('student').textContent=name;
+ $('signal').innerHTML=type==='no'?'<path d="M-23-23L23 23M-23 23L23-23" stroke="#ff665d" stroke-width="12" stroke-linecap="round"/>':
+ type==='wait'||type==='scan'?'<use href="#scan" x="-31" y="-31" width="62" height="62" stroke="'+lamp+'" stroke-width="1.3" fill="none"/>'+(type==='scan'?'<path id="scanLine" d="M-59 0H59" stroke="#77e2ff" stroke-width="4"/>':''):
+ '<path d="M0-33L-34 1H-13V32H13V1H34Z" fill="'+lamp+'"/>';
+ $('stateIcon').setAttribute('href','#'+icon);
+ $('result').textContent=title;$('description').textContent=desc;
+}
+function cancelTimers(){
+ clearTimeout(scanTimer);clearTimeout(closeTimer);active=-1;
+ $('notice').hidden=true;
+}
+function ready(){
+ cancelTimers();gate(false);selectPerson(-1);
+ $('entry').setAttribute('aria-pressed',inward);
+ $('exit').setAttribute('aria-pressed',!inward);
+ $('where').textContent=inward?'入口闸机':'出口闸机';
+ $('dayName').textContent=weekday(+$('day').value);
+ const time=$('time').value;$('clock').textContent=time||'--:--';
+ const t=time?minutes(time):0;
+ // 按模拟时间切换，18:30 之后至次日 06:30 之前为夜间。
+ const night=!!time && (t>minutes('18:30') || t<minutes('06:30'));
+ $('visual').classList.toggle('night',night);
+ $('visual').classList.toggle('outbound',!inward);
+ $('visual').setAttribute('aria-label',(inward?'入口校园':'出口城市道路')+(night?'夜景，路灯已亮':'日景，路灯已关闭'));
+ const hand=(angle,r)=>'M561 195l'+(Math.sin(angle)*r)+' '+(-Math.cos(angle)*r);
+ $('clockHands').setAttribute('d',time?hand(t*Math.PI/360,10)+hand(t*Math.PI/30,14):'');
+ paint('wait','请刷脸','',time?'等待刷脸':'请设置时间',time?'点击学生头像，模拟'+(inward?'入校':'出校')+'。':'请先输入有效的时、分。');
+}
+function setOptions(dir,d,t){
+ inward=dir;$('day').value=d;$('time').value=t;ready();
+}
+function showResult(i,r,preview=false){
+ const p=people[i],time=$('time').value;
+ const title=r.type==='ok'?(inward?'正常入校':'正常出校'):r.type==='late'?'迟到放行':r.msg;
+ selectPerson(i);
+ paint(r.type,r.msg,p.name,title,(preview?'示例预览 · ':'')+p.name+' · '+r.reason);
+ if(r.type==='late'){
+  $('notice').textContent='模拟班主任通知：'+p.name+'于'+$('dayName').textContent+' '+time+' 到校，迟到 '+r.late+' 分钟，已放行。';
+  $('notice').hidden=false;
+ }
+ gate(r.type!=='no');
+ if(preview)return;
+ if(r.type!=='no')closeTimer=setTimeout(()=>{gate(false);$('visual').style.setProperty('--lamp','#a8c9d7')},3200);
+ log.unshift({day:$('dayName').textContent,time,name:p.name,dir:inward?'入口':'出口',title,reason:r.reason+(r.type==='late'?'，已模拟通知班主任':'')});
+ $('count').textContent=log.length;
+ if($('logs').open)showLog();
+}
+function scan(i){
+ if(active===i)return;
+ if(!$('time').value||!$('time').checkValidity()){ready();$('time').reportValidity();return}
+ cancelTimers();active=i;selectPerson(i);gate(false);
+ paint('scan','识别中',people[i].name,'正在模拟刷脸','核对学生身份与通行时段…');
+ scanTimer=setTimeout(()=>{
+   active=-1;showResult(i,judge(inward,+$('day').value,$('time').value,people[i]));
+ },910);
+ if(innerWidth<=930) $('visual').scrollIntoView({block:'nearest',behavior:'instant'});
+}
+function reset(){
+ setOptions(true,0,'17:00');showResult(2,judge(true,0,'17:00',people[2]),true);
+}
+$('entry').onclick=()=>{inward=true;ready()};
+$('exit').onclick=()=>{inward=false;ready()};
+$('day').onchange=ready;
+// 保留键盘输入，时钟按钮在桌面和手机上均可选择 24 小时制时间。
+function timeOptions(total){
+ return Array.from({length:total},(_,i)=>'<option>'+String(i).padStart(2,'0')+'</option>').join('');
+}
+$('hour').innerHTML=timeOptions(24);
+$('minute').innerHTML=timeOptions(60);
+$('pickTime').onclick=()=>{
+ const [hh,mm]=($('time').value||'00:00').split(':');
+ $('hour').value=hh;
+ $('minute').value=mm;
+ $('timeDialog').showModal();
+};
+$('cancelTime').onclick=()=>$('timeDialog').close();
+$('applyTime').onclick=()=>{
+ const next=$('hour').value+':'+$('minute').value;
+ $('timeDialog').close();
+ if(next!==$('time').value){$('time').value=next;ready()}
+};
+$('time').oninput=ready;
+$('time').onchange=ready;
+$('reset').onclick=reset;
+function showLog(){
+ const rows=$('records');rows.replaceChildren();
+ for(const rec of log){
+  const row=rows.insertRow();
+  for(const val of [rec.day+' '+rec.time,rec.name,rec.dir,rec.title])row.insertCell().textContent=val;
+  const detail=document.createElement('small');detail.textContent=rec.reason;row.lastElementChild.append(detail);
+ }
+ $('empty').hidden=!!log.length;$('logTable').hidden=!log.length;$('clear').disabled=!log.length;
+}
+$('rulesBtn').onclick=()=>$('rules').showModal();
+$('logsBtn').onclick=()=>{showLog();$('logs').showModal()};
+$('clear').onclick=()=>{if(confirm('清空本次演示的全部考勤记录？')){log=[];$('count').textContent='0';showLog()}};
+document.querySelectorAll('dialog').forEach(d=>{
+ d.querySelector('.close').onclick=()=>d.close();
+ d.onclick=e=>{if(e.target===d){
+ const b=d.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)d.close();
+ }};
+});
+reset();
+</script>
+</body></html>
